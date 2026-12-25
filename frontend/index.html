@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>ShopEase | Online Shopping</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+<header class="navbar">
+    <div class="nav-container">
+
+        <button class="logo" data-section="home" type="button">
+            ShopEase<span>.</span>
+        </button>
+
+        <nav>
+            <button data-section="home" type="button">Home</button>
+
+            <button data-section="products" type="button">
+                Products
+            </button>
+
+            <button data-section="orders" type="button">
+                My Orders
+            </button>
+
+            <button
+                id="manageProductsBtn"
+                data-section="manageProducts"
+                type="button"
+                hidden
+            >
+                Manage Products
+            </button>
+        </nav>
+
+        <div class="nav-actions">
+
+            <button id="accountBtn"
+                    class="btn btn-outline"
+                    type="button">
+                Login / Register
+            </button>
+
+            <button id="logoutBtn"
+                    class="btn btn-outline"
+                    type="button"
+                    hidden>
+                Logout
+            </button>
+
+            <button id="cartBtn"
+                    class="btn btn-primary"
+                    type="button">
+                Cart (<span id="cartCount">0</span>)
+            </button>
+
+        </div>
+    </div>
+</header>
+
+<div id="notification"
+     role="status"
+     aria-live="polite"
+     hidden>
+</div>
+
+<main>
+
+    <!-- HOME PAGE -->
+
+    <section id="home">
+
+        <div class="hero">
+
+            <div class="hero-content">
+
+                <span class="eyebrow">
+                    THE SHOPEASE COLLECTION
+                </span>
+
+                <h1>
+                    Discover Your
+                    <span>Next Favorite</span>
+                    Product
+                </h1>
+
+                <p>
+                    Explore amazing electronics, fashion,
+                    accessories and everyday essentials.
+                    Everything you love in one place.
+                </p>
+
+                <div class="hero-buttons">
+
+                    <button
+                        id="shopNowBtn"
+                        class="btn btn-primary"
+                        type="button">
+                        Shop Now →
+                    </button>
+
+                    <button
+                        id="exploreCategoriesBtn"
+                        class="btn btn-light"
+                        type="button">
+                        Explore Categories
+                    </button>
+
+                </div>
+
+                <div class="hero-highlights">
+                    <span>✓ Easy Shopping</span>
+                    <span>✓ Secure Accounts</span>
+                    <span>✓ Order Updates</span>
+                </div>
+
+            </div>
+
+            <div id="heroProductImages" class="hero-gallery">
+                <div class="hero-gallery-placeholder">
+                    <span>Discover</span>
+                    <strong>Something Amazing</strong>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CATEGORIES -->
+
+        <section id="categoriesSection" class="section container">
+
+            <div class="section-heading">
+
+                <div>
+                    <span class="eyebrow">EXPLORE COLLECTIONS</span>
+                    <h2>Shop by Category</h2>
+                    <p>Browse your favorite collections.</p>
+                </div>
+
+            </div>
+
+            <div id="categoryGrid" class="category-grid"></div>
+
+        </section>
+
+        <!-- FEATURED PRODUCTS -->
+
+        <section class="section container">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">HANDPICKED FOR YOU</span>
+                    <h2>Featured Products</h2>
+                </div>
+            </div>
+
+            <div id="featuredProducts" class="product-grid"></div>
+
+        </section>
+
+    </section>
+
+    <!-- PRODUCTS PAGE -->
+
+    <section id="products" class="section container" hidden>
+
+        <div class="section-heading">
+
+            <div>
+                <span class="eyebrow">OUR COLLECTION</span>
+                <h2>Explore Products</h2>
+            </div>
+
+            <button id="refreshProductsBtn"
+                    type="button"
+                    class="btn btn-outline">
+                Refresh Products
+            </button>
+
+        </div>
+
+        <div class="filters">
+
+            <input
+                id="searchInput"
+                type="search"
+                placeholder="Search products..."
+                aria-label="Search products">
+
+            <select id="categoryFilter"
+                    aria-label="Filter categories">
+                <option value="all">All Categories</option>
+            </select>
+
+            <select id="sortFilter"
+                    aria-label="Sort products">
+
+                <option value="default">Sort By</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+                <option value="name">Name: A to Z</option>
+
+            </select>
+
+            <label class="stock-filter">
+                <input type="checkbox" id="inStockOnly">
+                In Stock Only
+            </label>
+
+        </div>
+
+        <p id="productResultCount" class="muted"></p>
+
+        <div id="productGrid" class="product-grid"></div>
+
+        <p id="productEmpty" class="empty-state" hidden>
+            No products found.
+        </p>
+
+    </section>
+
+    <!-- SHOPPING CART -->
+
+    <section id="cart" class="section container" hidden>
+
+        <div class="section-heading">
+
+            <h2>Your Shopping Cart</h2>
+
+            <button id="closeCartBtn"
+                    type="button"
+                    class="btn btn-outline">
+                Continue Shopping
+            </button>
+
+        </div>
+
+        <div class="cart-layout">
+
+            <div class="card">
+
+                <div id="cartItems"></div>
+
+                <p id="cartEmpty" class="empty-state" hidden>
+                    Your shopping cart is empty.
+                </p>
+
+            </div>
+
+            <div class="card cart-summary">
+
+                <h3>Order Summary</h3>
+
+                <div class="summary-row">
+                    <span>Items</span>
+                    <strong id="summaryCount">0</strong>
+                </div>
+
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <strong id="subtotal">₹0.00</strong>
+                </div>
+
+                <hr>
+
+                <div class="summary-row total-row">
+                    <span>Total</span>
+                    <strong id="cartTotal">₹0.00</strong>
+                </div>
+
+                <p class="muted">
+                    Prices and availability are verified
+                    by the server during checkout.
+                </p>
+
+                <button
+                    id="checkoutBtn"
+                    class="btn btn-primary btn-block"
+                    type="button">
+                    Place Order
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- ACCOUNT -->
+
+    <section id="account" class="section container" hidden>
+
+        <div class="auth-container card">
+
+            <h2 id="authTitle">Login to Your Account</h2>
+
+            <p class="muted">
+                Access your orders and manage purchases.
+            </p>
+
+            <form id="authForm">
+
+                <div id="nameGroup" class="form-group" hidden>
+
+                    <label for="authName">Full Name</label>
+
+                    <input
+                        id="authName"
+                        type="text"
+                        maxlength="100"
+                        autocomplete="name">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="authEmail">Email</label>
+
+                    <input
+                        id="authEmail"
+                        type="email"
+                        required
+                        autocomplete="email">
+
+                </div>
+
+                <div class="form-group">
+
+                    <label for="authPassword">Password</label>
+
+                    <input
+                        id="authPassword"
+                        type="password"
+                        minlength="8"
+                        required
+                        autocomplete="current-password">
+
+                </div>
+
+                <button
+                    id="authSubmitBtn"
+                    class="btn btn-primary btn-block"
+                    type="submit">
+                    Login
+                </button>
+
+            </form>
+
+            <button
+                id="switchAuthBtn"
+                class="text-button"
+                type="button">
+                Don't have an account? Register
+            </button>
+
+        </div>
+
+    </section>
+
+    <!-- MY ORDERS -->
+
+    <section id="orders" class="section container" hidden>
+
+        <div class="section-heading">
+
+            <div>
+                <span class="eyebrow">YOUR PURCHASES</span>
+                <h2>My Orders</h2>
+                <p>View and track your purchases.</p>
+            </div>
+
+            <button
+                id="refreshOrdersBtn"
+                class="btn btn-outline"
+                type="button">
+                Refresh Orders
+            </button>
+
+        </div>
+
+        <div id="ordersList"></div>
+
+        <p id="ordersEmpty" class="empty-state" hidden>
+            No orders found.
+        </p>
+
+    </section>
+
+    <!-- ADMIN DASHBOARD -->
+
+    <section id="manageProducts" class="section container" hidden>
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">ADMIN DASHBOARD</span>
+                <h2>Product Management</h2>
+            </div>
+        </div>
+
+        <div class="admin-layout">
+
+            <div class="card">
+
+                <h3 id="productFormTitle">Add New Product</h3>
+
+                <form id="productForm">
+
+                    <div class="form-group">
+                        <label for="newProductName">Name</label>
+                        <input id="newProductName"
+                               type="text"
+                               maxlength="150"
+                               required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newProductDescription">
+                            Description
+                        </label>
+
+                        <textarea
+                            id="newProductDescription"
+                            maxlength="3000"
+                            rows="3"></textarea>
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="newProductCategory">Category</label>
+
+                        <input id="newProductCategory"
+                               type="text"
+                               list="categorySuggestions"
+                               maxlength="100"
+                               required>
+
+                        <datalist id="categorySuggestions">
+                            <option value="Electronics"></option>
+                            <option value="Fashion"></option>
+                            <option value="Accessories"></option>
+                            <option value="Home"></option>
+                            <option value="Sports"></option>
+                            <option value="Beauty"></option>
+                            <option value="Books"></option>
+                        </datalist>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newProductPrice">Price (₹)</label>
+
+                        <input
+                            id="newProductPrice"
+                            type="number"
+                            min="0"
+                            max="9999999999.99"
+                            step="0.01"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newProductStock">Stock</label>
+
+                        <input
+                            id="newProductStock"
+                            type="number"
+                            min="0"
+                            max="1000000"
+                            step="1"
+                            required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newProductImage">Product Image</label>
+
+                        <input
+                            id="newProductImage"
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp">
+
+                        <p class="muted">Maximum image size: 5 MB.</p>
+                    </div>
+
+                    <div class="form-actions">
+
+                        <button
+                            id="saveProductBtn"
+                            class="btn btn-primary"
+                            type="submit">
+                            Add Product
+                        </button>
+
+                        <button
+                            id="cancelEditBtn"
+                            class="btn btn-outline"
+                            type="button"
+                            hidden>
+                            Cancel Edit
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+            <div class="card">
+
+                <div class="section-heading">
+
+                    <h3>Existing Products</h3>
+
+                    <button
+                        id="refreshManageProductsBtn"
+                        class="btn btn-outline"
+                        type="button">
+                        Refresh
+                    </button>
+
+                </div>
+
+                <div id="manageProductsList"></div>
+
+            </div>
+
+        </div>
+
+        <div class="card admin-orders-card">
+
+            <div class="section-heading">
+
+                <h3>Manage Customer Orders</h3>
+
+                <button
+                    id="refreshAdminOrdersBtn"
+                    class="btn btn-outline"
+                    type="button">
+                    Refresh Orders
+                </button>
+
+            </div>
+
+            <div id="adminOrdersList"></div>
+
+        </div>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <div class="container">
+
+        <h3>ShopEase.</h3>
+
+        <p>Your destination for everyday shopping.</p>
+
+        <p>Task 4 | Full-Stack E-Commerce Website</p>
+
+        <p>This is an educational demonstration application.</p>
+
+    </div>
+</footer>
+
+</body>
+</html>
