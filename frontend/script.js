@@ -29,6 +29,14 @@ const categoryIcons = {
     Books: "📚"
 };
 
+// Dedicated Cloudinary category images
+const categoryImages = {
+    Electronics: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798255422/download_2.jpg",
+    Beauty: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798255422/download_3.jpg",
+    Home: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798255343/download_4.jpg",
+    Books: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798255343/download_5.jpg"
+};
+
 const orderStages = [
     "Placed",
     "Processing",
@@ -42,13 +50,11 @@ const orderStages = [
 // =====================================
 
 try {
-
     const saved = JSON.parse(
         localStorage.getItem(CART_STORAGE_KEY) || "[]"
     );
 
     if (Array.isArray(saved)) {
-
         cart = saved.filter(item =>
             Number.isSafeInteger(item.id) &&
             item.id > 0 &&
@@ -56,13 +62,9 @@ try {
             item.quantity > 0 &&
             item.quantity <= 100
         );
-
     }
-
 } catch {
-
     cart = [];
-
 }
 
 
@@ -71,18 +73,14 @@ try {
 // =====================================
 
 function money(value) {
-
     return new Intl.NumberFormat("en-IN", {
         style: "currency",
         currency: "INR"
     }).format(Number(value) || 0);
-
 }
 
 function createElement(tag, text = "", className = "") {
-
     const element = document.createElement(tag);
-
     element.textContent = String(text);
 
     if (className) {
@@ -90,11 +88,9 @@ function createElement(tag, text = "", className = "") {
     }
 
     return element;
-
 }
 
 function button(text, className, callback) {
-
     const element = createElement(
         "button",
         text,
@@ -102,11 +98,9 @@ function button(text, className, callback) {
     );
 
     element.type = "button";
-
     element.addEventListener("click", callback);
 
     return element;
-
 }
 
 
@@ -117,7 +111,6 @@ function button(text, className, callback) {
 let notificationTimer = null;
 
 function notify(message, error = false) {
-
     const notification =
         document.getElementById("notification");
 
@@ -134,13 +127,9 @@ function notify(message, error = false) {
     notification.hidden = false;
 
     notificationTimer = setTimeout(() => {
-
         notification.hidden = true;
-
         notificationTimer = null;
-
     }, 4000);
-
 }
 
 
@@ -149,28 +138,21 @@ function notify(message, error = false) {
 // =====================================
 
 async function request(path, options = {}) {
-
     const isFormData =
         options.body instanceof FormData;
 
     const response = await fetch(API + path, {
-
         ...options,
-
         credentials: "include",
 
         headers: {
-
             ...(
                 isFormData
                     ? {}
                     : { "Content-Type": "application/json" }
             ),
-
             ...options.headers
-
         }
-
     });
 
     const contentType =
@@ -183,15 +165,12 @@ async function request(path, options = {}) {
     }
 
     if (!response.ok) {
-
         throw new Error(
             data.message || `Request failed: ${response.status}`
         );
-
     }
 
     return data;
-
 }
 
 
@@ -199,10 +178,7 @@ async function request(path, options = {}) {
 // PRODUCT IMAGE HELPERS
 // =====================================
 
-// FIXED: Supports Cloudinary URLs and relative URLs.
-
 function getProductImageUrl(imageUrl) {
-
     if (
         typeof imageUrl !== "string" ||
         !imageUrl.trim()
@@ -211,7 +187,6 @@ function getProductImageUrl(imageUrl) {
     }
 
     try {
-
         const url = new URL(
             imageUrl.trim(),
             window.location.origin
@@ -225,13 +200,24 @@ function getProductImageUrl(imageUrl) {
         }
 
         return url.href;
-
     } catch {
-
         return null;
+    }
+}
 
+
+// =====================================
+// CATEGORY IMAGE HELPERS
+// =====================================
+
+function getCategoryImageUrl(category) {
+    const imageUrl = categoryImages[category];
+
+    if (!imageUrl) {
+        return null;
     }
 
+    return getProductImageUrl(imageUrl);
 }
 
 
@@ -240,7 +226,6 @@ function getProductImageUrl(imageUrl) {
 // =====================================
 
 function createProductImage(product) {
-
     const imageArea = document.createElement("div");
 
     imageArea.className = "product-image";
@@ -250,35 +235,26 @@ function createProductImage(product) {
     );
 
     if (imageUrl) {
-
         const image = document.createElement("img");
 
         image.src = imageUrl;
-
         image.alt = product.name || "Product image";
-
         image.loading = "lazy";
 
         image.addEventListener("error", () => {
-
             image.remove();
 
             imageArea.textContent =
                 categoryIcons[product.category] || "🛍️";
-
         });
 
         imageArea.appendChild(image);
-
     } else {
-
         imageArea.textContent =
             categoryIcons[product.category] || "🛍️";
-
     }
 
     return imageArea;
-
 }
 
 
@@ -287,7 +263,6 @@ function createProductImage(product) {
 // =====================================
 
 function showSection(section) {
-
     const sections = [
         "home",
         "products",
@@ -305,17 +280,12 @@ function showSection(section) {
         section === "manageProducts" &&
         currentUser?.role !== "admin"
     ) {
-
         notify("Administrator access required.", true);
-
         return;
-
     }
 
     sections.forEach(id => {
-
         $(id).hidden = id !== section;
-
     });
 
     if (section === "cart") {
@@ -327,18 +297,14 @@ function showSection(section) {
     }
 
     if (section === "manageProducts") {
-
         renderManageProducts();
-
         loadAdminOrders();
-
     }
 
     window.scrollTo({
         top: 0,
         behavior: "smooth"
     });
-
 }
 
 
@@ -347,9 +313,7 @@ function showSection(section) {
 // =====================================
 
 async function loadProducts() {
-
     try {
-
         const data = await request("/products");
 
         const loadedProducts = Array.isArray(data)
@@ -357,15 +321,10 @@ async function loadProducts() {
             : data.products;
 
         if (!Array.isArray(loadedProducts)) {
-
-            throw new Error(
-                "Invalid products response."
-            );
-
+            throw new Error("Invalid products response.");
         }
 
         products = loadedProducts;
-
         productsLoaded = true;
 
         const availableIds = new Set(
@@ -379,30 +338,21 @@ async function loadProducts() {
         saveCart();
 
         populateCategories();
-
         renderCategories();
-
         renderHeroGallery();
-
         renderFeaturedProducts();
-
         renderProducts();
-
         renderCart();
-
         renderManageProducts();
 
     } catch (error) {
-
         productsLoaded = false;
 
         notify(
             "Unable to load products: " + error.message,
             true
         );
-
     }
-
 }
 
 
@@ -411,7 +361,6 @@ async function loadProducts() {
 // =====================================
 
 function populateCategories() {
-
     const select = $("categoryFilter");
 
     const previousValue = select.value;
@@ -431,17 +380,14 @@ function populateCategories() {
     categories.sort();
 
     categories.forEach(category => {
-
         select.add(
             new Option(category, category)
         );
-
     });
 
     select.value = categories.includes(previousValue)
         ? previousValue
         : "all";
-
 }
 
 
@@ -450,7 +396,6 @@ function populateCategories() {
 // =====================================
 
 function renderCategories() {
-
     const categoryGrid = $("categoryGrid");
 
     categoryGrid.replaceChildren();
@@ -464,7 +409,6 @@ function renderCategories() {
     ].sort();
 
     if (categories.length === 0) {
-
         categoryGrid.appendChild(
             createElement(
                 "p",
@@ -474,11 +418,9 @@ function renderCategories() {
         );
 
         return;
-
     }
 
     categories.forEach(category => {
-
         const categoryProducts = products.filter(
             product => product.category === category
         );
@@ -486,47 +428,39 @@ function renderCategories() {
         const card = document.createElement("button");
 
         card.type = "button";
-
         card.className = "category-card";
 
         const imageArea = document.createElement("div");
 
         imageArea.className = "category-image";
 
-        const productWithImage = categoryProducts.find(
-            product => getProductImageUrl(product.imageUrl)
-        );
+        // Use dedicated Cloudinary category image.
+        // If unavailable, use the category emoji.
 
-        if (productWithImage) {
+        const categoryImageUrl =
+            getCategoryImageUrl(category);
 
+        if (categoryImageUrl) {
             const image = document.createElement("img");
 
-            image.src = getProductImageUrl(
-                productWithImage.imageUrl
-            );
-
-            image.alt = category;
+            image.src = categoryImageUrl;
+            image.alt = category + " category";
+            image.loading = "lazy";
 
             image.addEventListener("error", () => {
-
                 image.remove();
 
                 imageArea.textContent =
                     categoryIcons[category] || "🛍️";
-
             });
 
             imageArea.appendChild(image);
-
         } else {
-
             imageArea.textContent =
                 categoryIcons[category] || "🛍️";
-
         }
 
         card.append(
-
             imageArea,
 
             createElement("h3", category),
@@ -535,32 +469,27 @@ function renderCategories() {
                 "p",
                 `${categoryProducts.length} products`
             )
-
         );
 
         card.addEventListener("click", () => {
-
             $("categoryFilter").value = category;
 
             renderProducts();
 
             showSection("products");
-
         });
 
         categoryGrid.appendChild(card);
-
     });
-
 }
 
 
 // =====================================
 // HOMEPAGE HERO IMAGE GALLERY
+// UNCHANGED FOR NOW
 // =====================================
 
 function renderHeroGallery() {
-
     const container = $("heroProductImages");
 
     container.replaceChildren();
@@ -570,49 +499,32 @@ function renderHeroGallery() {
     ).slice(0, 2);
 
     if (featured.length === 0) {
-
         const placeholder = document.createElement("div");
 
         placeholder.className = "hero-gallery-placeholder";
 
         placeholder.append(
-
-            createElement(
-                "span",
-                "Discover"
-            ),
-
-            createElement(
-                "strong",
-                "Something Amazing"
-            )
-
+            createElement("span", "Discover"),
+            createElement("strong", "Something Amazing")
         );
 
         container.appendChild(placeholder);
 
         return;
-
     }
 
     featured.forEach(product => {
-
         const image = document.createElement("img");
 
         image.src = getProductImageUrl(product.imageUrl);
-
         image.alt = product.name || "Product image";
 
         image.addEventListener("error", () => {
-
             image.remove();
-
         });
 
         container.appendChild(image);
-
     });
-
 }
 
 
@@ -621,7 +533,6 @@ function renderHeroGallery() {
 // =====================================
 
 function createProductCard(product) {
-
     const stock = Number(product.stock);
 
     const card = document.createElement("article");
@@ -631,7 +542,6 @@ function createProductCard(product) {
     const imageArea = createProductImage(product);
 
     if (stock <= 0) {
-
         imageArea.appendChild(
             createElement(
                 "span",
@@ -639,7 +549,6 @@ function createProductCard(product) {
                 "out-of-stock-badge"
             )
         );
-
     }
 
     const info = document.createElement("div");
@@ -647,17 +556,13 @@ function createProductCard(product) {
     info.className = "product-info";
 
     info.append(
-
         createElement(
             "p",
             product.category || "General",
             "product-category"
         ),
 
-        createElement(
-            "h3",
-            product.name
-        ),
+        createElement("h3", product.name),
 
         createElement(
             "p",
@@ -680,19 +585,12 @@ function createProductCard(product) {
                 ? "stock"
                 : "stock out-of-stock"
         )
-
     );
 
     const addButton = button(
-
-        stock > 0
-            ? "Add to Cart"
-            : "Out of Stock",
-
+        stock > 0 ? "Add to Cart" : "Out of Stock",
         "btn btn-primary btn-block",
-
         () => addToCart(product.id)
-
     );
 
     addButton.disabled = stock <= 0;
@@ -702,7 +600,6 @@ function createProductCard(product) {
     card.append(imageArea, info);
 
     return card;
-
 }
 
 
@@ -711,7 +608,6 @@ function createProductCard(product) {
 // =====================================
 
 function renderFeaturedProducts() {
-
     const container = $("featuredProducts");
 
     container.replaceChildren();
@@ -721,13 +617,10 @@ function renderFeaturedProducts() {
         .slice(0, 4);
 
     featured.forEach(product => {
-
         container.appendChild(
             createProductCard(product)
         );
-
     });
-
 }
 
 
@@ -736,7 +629,6 @@ function renderFeaturedProducts() {
 // =====================================
 
 function renderProducts() {
-
     const search = $("searchInput")
         .value.toLowerCase().trim();
 
@@ -747,7 +639,6 @@ function renderProducts() {
     const inStockOnly = $("inStockOnly").checked;
 
     let filtered = products.filter(product => {
-
         const searchText = `
             ${product.name || ""}
             ${product.description || ""}
@@ -770,33 +661,26 @@ function renderProducts() {
             matchesCategory &&
             matchesStock
         );
-
     });
 
     filtered = [...filtered];
 
     if (sort === "price-low") {
-
         filtered.sort(
             (a, b) => Number(a.price) - Number(b.price)
         );
-
     }
 
     if (sort === "price-high") {
-
         filtered.sort(
             (a, b) => Number(b.price) - Number(a.price)
         );
-
     }
 
     if (sort === "name") {
-
         filtered.sort(
             (a, b) => a.name.localeCompare(b.name)
         );
-
     }
 
     const productGrid = $("productGrid");
@@ -810,13 +694,10 @@ function renderProducts() {
         `${filtered.length} products found`;
 
     filtered.forEach(product => {
-
         productGrid.appendChild(
             createProductCard(product)
         );
-
     });
-
 }
 
 
@@ -825,31 +706,23 @@ function renderProducts() {
 // =====================================
 
 function saveCart() {
-
     try {
-
         localStorage.setItem(
             CART_STORAGE_KEY,
             JSON.stringify(cart)
         );
-
     } catch {
-
         notify("Cart could not be saved.", true);
-
     }
 
     updateCartCount();
-
 }
 
 function updateCartCount() {
-
     $("cartCount").textContent = cart.reduce(
         (sum, item) => sum + item.quantity,
         0
     );
-
 }
 
 
@@ -858,7 +731,6 @@ function updateCartCount() {
 // =====================================
 
 function addToCart(productId) {
-
     const product = products.find(
         item => item.id === productId
     );
@@ -880,37 +752,23 @@ function addToCart(productId) {
         quantity >= Number(product.stock) ||
         quantity >= 100
     ) {
-
-        notify(
-            "Not enough stock available.",
-            true
-        );
-
+        notify("Not enough stock available.", true);
         return;
-
     }
 
     if (existing) {
-
         existing.quantity++;
-
     } else {
-
         cart.push({
             id: productId,
             quantity: 1
         });
-
     }
 
     saveCart();
-
     renderCart();
 
-    notify(
-        `${product.name} added to cart.`
-    );
-
+    notify(`${product.name} added to cart.`);
 }
 
 
@@ -919,7 +777,6 @@ function addToCart(productId) {
 // =====================================
 
 function changeQuantity(productId, amount) {
-
     const item = cart.find(
         entry => entry.id === productId
     );
@@ -936,33 +793,21 @@ function changeQuantity(productId, amount) {
         item.quantity + amount;
 
     if (nextQuantity <= 0) {
-
         cart = cart.filter(
             entry => entry.id !== productId
         );
-
     } else if (
         nextQuantity <= Number(product.stock) &&
         nextQuantity <= 100
     ) {
-
         item.quantity = nextQuantity;
-
     } else {
-
-        notify(
-            "Not enough stock available.",
-            true
-        );
-
+        notify("Not enough stock available.", true);
         return;
-
     }
 
     saveCart();
-
     renderCart();
-
 }
 
 
@@ -971,17 +816,14 @@ function changeQuantity(productId, amount) {
 // =====================================
 
 function removeFromCart(productId) {
-
     cart = cart.filter(
         item => item.id !== productId
     );
 
     saveCart();
-
     renderCart();
 
     notify("Product removed from cart.");
-
 }
 
 
@@ -990,7 +832,6 @@ function removeFromCart(productId) {
 // =====================================
 
 function renderCart() {
-
     const container = $("cartItems");
 
     container.replaceChildren();
@@ -1000,24 +841,19 @@ function renderCart() {
     let validStock = true;
 
     cart.forEach(item => {
-
         const product = products.find(
             entry => entry.id === item.id
         );
 
         if (!product) {
-
             validStock = false;
             return;
-
         }
 
         const stock = Number(product.stock);
-
         const price = Number(product.price);
 
         total += price * item.quantity;
-
         count += item.quantity;
 
         const row = document.createElement("div");
@@ -1029,7 +865,6 @@ function renderCart() {
         info.className = "cart-item-info";
 
         info.append(
-
             createElement("h3", product.name),
 
             createElement(
@@ -1037,11 +872,9 @@ function renderCart() {
                 money(price),
                 "cart-item-price"
             )
-
         );
 
         if (stock < item.quantity) {
-
             validStock = false;
 
             info.appendChild(
@@ -1051,7 +884,6 @@ function renderCart() {
                     "stock out-of-stock"
                 )
             );
-
         }
 
         const controls = document.createElement("div");
@@ -1059,7 +891,6 @@ function renderCart() {
         controls.className = "quantity-controls";
 
         controls.append(
-
             button(
                 "-",
                 "btn btn-outline",
@@ -1079,13 +910,11 @@ function renderCart() {
                 "btn btn-outline",
                 () => removeFromCart(item.id)
             )
-
         );
 
         row.append(info, controls);
 
         container.appendChild(row);
-
     });
 
     $("cartEmpty").hidden =
@@ -1102,7 +931,6 @@ function renderCart() {
         !validStock ||
         !productsLoaded ||
         checkoutPending;
-
 }
 
 
@@ -1111,7 +939,6 @@ function renderCart() {
 // =====================================
 
 function updateAccountUI() {
-
     $("accountBtn").textContent =
         currentUser
             ? currentUser.name
@@ -1121,7 +948,6 @@ function updateAccountUI() {
 
     $("manageProductsBtn").hidden =
         currentUser?.role !== "admin";
-
 }
 
 
@@ -1130,19 +956,13 @@ function updateAccountUI() {
 // =====================================
 
 async function checkSession() {
-
     try {
-
         currentUser = await request("/auth/me");
-
     } catch {
-
         currentUser = null;
-
     }
 
     updateAccountUI();
-
 }
 
 
@@ -1151,7 +971,6 @@ async function checkSession() {
 // =====================================
 
 function updateAuthMode() {
-
     $("nameGroup").hidden = !registerMode;
 
     $("authName").required = registerMode;
@@ -1175,7 +994,6 @@ function updateAuthMode() {
         registerMode
             ? "Already have an account? Login"
             : "Don't have an account? Register";
-
 }
 
 
@@ -1186,13 +1004,10 @@ function updateAuthMode() {
 $("authForm").addEventListener(
     "submit",
     async event => {
-
         event.preventDefault();
 
         const name = $("authName").value.trim();
-
         const email = $("authEmail").value.trim();
-
         const password = $("authPassword").value;
 
         const submit = $("authSubmitBtn");
@@ -1200,7 +1015,6 @@ $("authForm").addEventListener(
         submit.disabled = true;
 
         try {
-
             const path = registerMode
                 ? "/auth/register"
                 : "/auth/login";
@@ -1210,15 +1024,11 @@ $("authForm").addEventListener(
                 : { email, password };
 
             const result = await request(path, {
-
                 method: "POST",
-
                 body: JSON.stringify(payload)
-
             });
 
             if (registerMode) {
-
                 registerMode = false;
 
                 updateAuthMode();
@@ -1227,48 +1037,35 @@ $("authForm").addEventListener(
                     result.message ||
                     "Registration successful. Please login."
                 );
-
             } else {
-
                 await checkSession();
 
                 if (!currentUser) {
-
                     throw new Error(
                         "Login session was not created."
                     );
-
                 }
 
                 notify("Login successful.");
 
                 showSection("products");
-
             }
 
             $("authForm").reset();
 
         } catch (error) {
-
             notify(error.message, true);
-
         } finally {
-
             submit.disabled = false;
-
         }
-
     }
 );
 
 $("switchAuthBtn").addEventListener(
     "click",
     () => {
-
         registerMode = !registerMode;
-
         updateAuthMode();
-
     }
 );
 
@@ -1280,9 +1077,7 @@ $("switchAuthBtn").addEventListener(
 $("logoutBtn").addEventListener(
     "click",
     async () => {
-
         try {
-
             await request("/auth/logout", {
                 method: "POST"
             });
@@ -1298,11 +1093,8 @@ $("logoutBtn").addEventListener(
             showSection("home");
 
         } catch (error) {
-
             notify(error.message, true);
-
         }
-
     }
 );
 
@@ -1314,18 +1106,14 @@ $("logoutBtn").addEventListener(
 $("checkoutBtn").addEventListener(
     "click",
     async () => {
-
         if (!currentUser) {
-
             notify(
                 "Please login before placing an order.",
                 true
             );
 
             showSection("account");
-
             return;
-
         }
 
         if (cart.length === 0 || checkoutPending) {
@@ -1341,20 +1129,15 @@ $("checkoutBtn").addEventListener(
         renderCart();
 
         try {
-
             const result = await request("/orders", {
-
                 method: "POST",
 
                 body: JSON.stringify({
-
                     items: cart.map(item => ({
                         productId: item.id,
                         quantity: item.quantity
                     }))
-
                 })
-
             });
 
             cart = [];
@@ -1371,19 +1154,14 @@ $("checkoutBtn").addEventListener(
             showSection("orders");
 
         } catch (error) {
-
             notify(error.message, true);
 
             await loadProducts();
 
         } finally {
-
             checkoutPending = false;
-
             renderCart();
-
         }
-
     }
 );
 
@@ -1393,7 +1171,6 @@ $("checkoutBtn").addEventListener(
 // =====================================
 
 function createOrderTracker(status) {
-
     const tracker = document.createElement("div");
 
     tracker.className = "order-tracker";
@@ -1406,7 +1183,6 @@ function createOrderTracker(status) {
         normalizedStatus === "cancelled" ||
         normalizedStatus === "canceled"
     ) {
-
         tracker.appendChild(
             createElement(
                 "p",
@@ -1416,7 +1192,6 @@ function createOrderTracker(status) {
         );
 
         return tracker;
-
     }
 
     const currentIndex = orderStages.findIndex(
@@ -1424,7 +1199,6 @@ function createOrderTracker(status) {
     );
 
     if (currentIndex === -1) {
-
         tracker.appendChild(
             createElement(
                 "p",
@@ -1434,7 +1208,6 @@ function createOrderTracker(status) {
         );
 
         return tracker;
-
     }
 
     const progress = document.createElement("div");
@@ -1442,7 +1215,6 @@ function createOrderTracker(status) {
     progress.className = "tracking-progress";
 
     orderStages.forEach((stage, index) => {
-
         const step = document.createElement("div");
 
         step.className = "tracking-step";
@@ -1453,11 +1225,11 @@ function createOrderTracker(status) {
 
         if (index === currentIndex) {
             step.classList.add("active");
+
             step.setAttribute("aria-current", "step");
         }
 
         step.append(
-
             createElement(
                 "span",
                 index < currentIndex ? "✓" : index + 1,
@@ -1469,11 +1241,9 @@ function createOrderTracker(status) {
                 stage,
                 "tracking-label"
             )
-
         );
 
         progress.appendChild(step);
-
     });
 
     tracker.appendChild(progress);
@@ -1487,7 +1257,6 @@ function createOrderTracker(status) {
     );
 
     return tracker;
-
 }
 
 
@@ -1496,7 +1265,6 @@ function createOrderTracker(status) {
 // =====================================
 
 async function loadOrders() {
-
     const container = $("ordersList");
 
     const empty = $("ordersEmpty");
@@ -1506,7 +1274,6 @@ async function loadOrders() {
     empty.hidden = true;
 
     if (!currentUser) {
-
         container.appendChild(
             createElement(
                 "p",
@@ -1516,11 +1283,9 @@ async function loadOrders() {
         );
 
         return;
-
     }
 
     try {
-
         const data = await request("/orders");
 
         const orders = Array.isArray(data)
@@ -1534,7 +1299,6 @@ async function loadOrders() {
         empty.hidden = orders.length > 0;
 
         orders.forEach(order => {
-
             const card = document.createElement("div");
 
             card.className = "order-card";
@@ -1546,7 +1310,6 @@ async function loadOrders() {
                 : date.toLocaleString("en-IN");
 
             card.append(
-
                 createElement(
                     "h3",
                     `Order #${order.id}`
@@ -1567,17 +1330,14 @@ async function loadOrders() {
                     order.status || "Placed",
                     "order-status"
                 )
-
             );
 
             if (Array.isArray(order.items)) {
-
                 const list = document.createElement("ul");
 
                 list.className = "order-items";
 
                 order.items.forEach(item => {
-
                     const name =
                         item.product?.name ||
                         item.productName ||
@@ -1589,11 +1349,9 @@ async function loadOrders() {
                             `${name} × ${item.quantity}`
                         )
                     );
-
                 });
 
                 card.appendChild(list);
-
             }
 
             card.appendChild(
@@ -1601,15 +1359,11 @@ async function loadOrders() {
             );
 
             container.appendChild(card);
-
         });
 
     } catch (error) {
-
         notify(error.message, true);
-
     }
-
 }
 
 
@@ -1618,7 +1372,6 @@ async function loadOrders() {
 // =====================================
 
 function renderManageProducts() {
-
     const container = $("manageProductsList");
 
     container.replaceChildren();
@@ -1628,7 +1381,6 @@ function renderManageProducts() {
     }
 
     if (!products.length) {
-
         container.appendChild(
             createElement(
                 "p",
@@ -1638,11 +1390,9 @@ function renderManageProducts() {
         );
 
         return;
-
     }
 
     products.forEach(product => {
-
         const row = document.createElement("div");
 
         row.className = "manage-product-item";
@@ -1652,7 +1402,6 @@ function renderManageProducts() {
         info.className = "manage-product-info";
 
         info.append(
-
             createElement("h3", product.name),
 
             createElement(
@@ -1672,7 +1421,6 @@ function renderManageProducts() {
                     ? "stock"
                     : "stock out-of-stock"
             )
-
         );
 
         const controls = document.createElement("div");
@@ -1680,7 +1428,6 @@ function renderManageProducts() {
         controls.className = "manage-product-actions";
 
         controls.append(
-
             button(
                 "Edit",
                 "btn btn-outline",
@@ -1692,15 +1439,12 @@ function renderManageProducts() {
                 "btn btn-danger",
                 () => deleteProduct(product)
             )
-
         );
 
         row.append(info, controls);
 
         container.appendChild(row);
-
     });
-
 }
 
 
@@ -1709,15 +1453,13 @@ function renderManageProducts() {
 // =====================================
 
 function editProduct(product) {
-
     if (currentUser?.role !== "admin") {
         return;
     }
 
     editingProductId = product.id;
 
-    $("newProductName").value =
-        product.name;
+    $("newProductName").value = product.name;
 
     $("newProductDescription").value =
         product.description || "";
@@ -1745,7 +1487,6 @@ function editProduct(product) {
         behavior: "smooth",
         block: "start"
     });
-
 }
 
 
@@ -1754,7 +1495,6 @@ function editProduct(product) {
 // =====================================
 
 function cancelProductEdit() {
-
     editingProductId = null;
 
     $("productForm").reset();
@@ -1766,7 +1506,6 @@ function cancelProductEdit() {
         "Add Product";
 
     $("cancelEditBtn").hidden = true;
-
 }
 
 $("cancelEditBtn").addEventListener(
@@ -1780,7 +1519,6 @@ $("cancelEditBtn").addEventListener(
 // =====================================
 
 async function deleteProduct(product) {
-
     if (currentUser?.role !== "admin") {
         return;
     }
@@ -1794,7 +1532,6 @@ async function deleteProduct(product) {
     }
 
     try {
-
         await request(
             `/products/${product.id}`,
             {
@@ -1811,11 +1548,8 @@ async function deleteProduct(product) {
         notify("Product deleted successfully.");
 
     } catch (error) {
-
         notify(error.message, true);
-
     }
-
 }
 
 
@@ -1826,18 +1560,15 @@ async function deleteProduct(product) {
 $("productForm").addEventListener(
     "submit",
     async event => {
-
         event.preventDefault();
 
         if (currentUser?.role !== "admin") {
-
             notify(
                 "Administrator access required.",
                 true
             );
 
             return;
-
         }
 
         const name =
@@ -1872,18 +1603,15 @@ $("productForm").addEventListener(
             stock < 0 ||
             stock > 1000000
         ) {
-
             notify(
                 "Please enter valid product information.",
                 true
             );
 
             return;
-
         }
 
         if (image) {
-
             const allowedTypes = [
                 "image/jpeg",
                 "image/png",
@@ -1894,16 +1622,13 @@ $("productForm").addEventListener(
                 !allowedTypes.includes(image.type) ||
                 image.size > 5 * 1024 * 1024
             ) {
-
                 notify(
                     "Choose a JPEG, PNG or WebP image under 5 MB.",
                     true
                 );
 
                 return;
-
             }
-
         }
 
         const submit = $("saveProductBtn");
@@ -1916,7 +1641,6 @@ $("productForm").addEventListener(
         let productId = editingProductId;
 
         try {
-
             const payload = {
                 name,
                 description,
@@ -1930,28 +1654,20 @@ $("productForm").addEventListener(
                 : "/products";
 
             const result = await request(path, {
-
                 method: isEditing ? "PUT" : "POST",
-
                 body: JSON.stringify(payload)
-
             });
 
             if (!isEditing) {
-
                 productId =
                     result.product?.id ?? result.id;
-
             }
 
             if (image) {
-
                 if (!Number.isSafeInteger(productId)) {
-
                     throw new Error(
                         "Product saved, but product ID was not returned."
                     );
-
                 }
 
                 const formData = new FormData();
@@ -1959,7 +1675,6 @@ $("productForm").addEventListener(
                 formData.append("image", image);
 
                 try {
-
                     await request(
                         `/products/${productId}/image`,
                         {
@@ -1967,16 +1682,12 @@ $("productForm").addEventListener(
                             body: formData
                         }
                     );
-
                 } catch (uploadError) {
-
                     throw new Error(
                         "Product details saved, but image upload failed: " +
                         uploadError.message
                     );
-
                 }
-
             }
 
             cancelProductEdit();
@@ -1990,17 +1701,13 @@ $("productForm").addEventListener(
             );
 
         } catch (error) {
-
             notify(error.message, true);
 
             await loadProducts();
 
         } finally {
-
             submit.disabled = false;
-
         }
-
     }
 );
 
@@ -2010,7 +1717,6 @@ $("productForm").addEventListener(
 // =====================================
 
 async function loadAdminOrders() {
-
     if (currentUser?.role !== "admin") {
         return;
     }
@@ -2020,7 +1726,6 @@ async function loadAdminOrders() {
     container.replaceChildren();
 
     try {
-
         const orders = await request("/orders/admin/all");
 
         if (!Array.isArray(orders)) {
@@ -2028,7 +1733,6 @@ async function loadAdminOrders() {
         }
 
         if (orders.length === 0) {
-
             container.appendChild(
                 createElement(
                     "p",
@@ -2038,17 +1742,14 @@ async function loadAdminOrders() {
             );
 
             return;
-
         }
 
         orders.forEach(order => {
-
             const row = document.createElement("div");
 
             row.className = "admin-order-row";
 
             row.append(
-
                 createElement(
                     "h3",
                     `Order #${order.id}`
@@ -2068,7 +1769,6 @@ async function loadAdminOrders() {
                     "p",
                     `Current Status: ${order.status}`
                 )
-
             );
 
             const controls = document.createElement("div");
@@ -2086,11 +1786,9 @@ async function loadAdminOrders() {
             ];
 
             statuses.forEach(status => {
-
                 select.add(
                     new Option(status, status)
                 );
-
             });
 
             select.value = order.status;
@@ -2106,11 +1804,9 @@ async function loadAdminOrders() {
                 "Update Status",
                 "btn btn-primary",
                 async () => {
-
                     saveButton.disabled = true;
 
                     try {
-
                         await request(
                             `/orders/${order.id}/status`,
                             {
@@ -2128,15 +1824,11 @@ async function loadAdminOrders() {
                         await loadAdminOrders();
 
                     } catch (error) {
-
                         notify(error.message, true);
 
                     } finally {
-
                         saveButton.disabled = false;
-
                     }
-
                 }
             );
 
@@ -2147,15 +1839,11 @@ async function loadAdminOrders() {
             row.appendChild(controls);
 
             container.appendChild(row);
-
         });
 
     } catch (error) {
-
         notify(error.message, true);
-
     }
-
 }
 
 $("refreshAdminOrdersBtn").addEventListener(
@@ -2170,13 +1858,9 @@ $("refreshAdminOrdersBtn").addEventListener(
 
 document.querySelectorAll("[data-section]")
     .forEach(link => {
-
         link.addEventListener("click", () => {
-
             showSection(link.dataset.section);
-
         });
-
     });
 
 $("shopNowBtn").addEventListener(
@@ -2187,11 +1871,9 @@ $("shopNowBtn").addEventListener(
 $("exploreCategoriesBtn").addEventListener(
     "click",
     () => {
-
         $("categoriesSection").scrollIntoView({
             behavior: "smooth"
         });
-
     }
 );
 
@@ -2251,7 +1933,6 @@ $("inStockOnly").addEventListener(
 // =====================================
 
 async function initialize() {
-
     updateCartCount();
 
     updateAuthMode();
@@ -2264,7 +1945,6 @@ async function initialize() {
         loadProducts(),
         checkSession()
     ]);
-
 }
 
 initialize();
