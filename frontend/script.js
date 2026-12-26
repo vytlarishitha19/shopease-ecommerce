@@ -34,8 +34,15 @@ const categoryImages = {
     Electronics: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798255422/download_2.jpg",
     Beauty: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798255422/download_3.jpg",
     Home: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798255343/download_4.jpg",
-    Books: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798255343/download_5.jpg"
+    Books: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798255343/download_5.jpg",
+    Sports: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798257721/download_7.jpg",
+    Fashion: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798257707/download_8.jpg",
+    Accessories: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798257694/download_9.jpg"
 };
+
+// Dedicated Cloudinary homepage hero image
+const homepageHeroImage =
+    "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798258168/TiendaA1.shop.jpg";
 
 const orderStages = [
     "Placed",
@@ -434,9 +441,6 @@ function renderCategories() {
 
         imageArea.className = "category-image";
 
-        // Use dedicated Cloudinary category image.
-        // If unavailable, use the category emoji.
-
         const categoryImageUrl =
             getCategoryImageUrl(category);
 
@@ -485,8 +489,7 @@ function renderCategories() {
 
 
 // =====================================
-// HOMEPAGE HERO IMAGE GALLERY
-// UNCHANGED FOR NOW
+// HOMEPAGE HERO IMAGE - CLOUDINARY
 // =====================================
 
 function renderHeroGallery() {
@@ -494,11 +497,19 @@ function renderHeroGallery() {
 
     container.replaceChildren();
 
-    const featured = products.filter(
-        product => getProductImageUrl(product.imageUrl)
-    ).slice(0, 2);
+    const image = document.createElement("img");
 
-    if (featured.length === 0) {
+    image.src = homepageHeroImage;
+
+    image.alt = "ShopEase shopping collection";
+
+    image.className = "hero-banner-image";
+
+    image.loading = "eager";
+
+    image.addEventListener("error", () => {
+        container.replaceChildren();
+
         const placeholder = document.createElement("div");
 
         placeholder.className = "hero-gallery-placeholder";
@@ -509,22 +520,9 @@ function renderHeroGallery() {
         );
 
         container.appendChild(placeholder);
-
-        return;
-    }
-
-    featured.forEach(product => {
-        const image = document.createElement("img");
-
-        image.src = getProductImageUrl(product.imageUrl);
-        image.alt = product.name || "Product image";
-
-        image.addEventListener("error", () => {
-            image.remove();
-        });
-
-        container.appendChild(image);
     });
+
+    container.appendChild(image);
 }
 
 
