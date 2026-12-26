@@ -1,3 +1,4 @@
+
 "use strict";
 
 // =====================================
@@ -5,8 +6,7 @@
 // =====================================
 
 const API = "/api";
-
-const CART_STORAGE_KEY = "shopease_cart"
+const CART_STORAGE_KEY = "shopease_cart";
 
 let products = [];
 let cart = [];
@@ -109,6 +109,7 @@ function button(text, className, callback) {
 
 }
 
+
 // =====================================
 // AUTO-HIDE NOTIFICATIONS
 // =====================================
@@ -120,7 +121,6 @@ function notify(message, error = false) {
     const notification =
         document.getElementById("notification");
 
-    // Cancel previous timer
     if (notificationTimer !== null) {
         clearTimeout(notificationTimer);
     }
@@ -133,7 +133,6 @@ function notify(message, error = false) {
 
     notification.hidden = false;
 
-    // Hide after 4 seconds
     notificationTimer = setTimeout(() => {
 
         notification.hidden = true;
@@ -143,6 +142,7 @@ function notify(message, error = false) {
     }, 4000);
 
 }
+
 
 // =====================================
 // API REQUEST HELPER
@@ -199,30 +199,45 @@ async function request(path, options = {}) {
 // PRODUCT IMAGE HELPERS
 // =====================================
 
+// FIXED: Supports Cloudinary URLs and relative URLs.
+
 function getProductImageUrl(imageUrl) {
 
     if (
         typeof imageUrl !== "string" ||
-        !imageUrl
+        !imageUrl.trim()
     ) {
         return null;
     }
 
     try {
 
-        const url = new URL(imageUrl, API);
+        const url = new URL(
+            imageUrl.trim(),
+            window.location.origin
+        );
 
-        if (url.origin === new URL(API).origin) {
-            return url.href;
+        if (
+            url.protocol !== "https:" &&
+            url.protocol !== "http:"
+        ) {
+            return null;
         }
 
+        return url.href;
+
     } catch {
+
         return null;
+
     }
 
-    return null;
-
 }
+
+
+// =====================================
+// CREATE PRODUCT IMAGE
+// =====================================
 
 function createProductImage(product) {
 
@@ -239,7 +254,9 @@ function createProductImage(product) {
         const image = document.createElement("img");
 
         image.src = imageUrl;
-        image.alt = product.name;
+
+        image.alt = product.name || "Product image";
+
         image.loading = "lazy";
 
         image.addEventListener("error", () => {
@@ -351,7 +368,6 @@ async function loadProducts() {
 
         productsLoaded = true;
 
-        // Remove products that no longer exist
         const availableIds = new Set(
             products.map(product => product.id)
         );
@@ -585,7 +601,7 @@ function renderHeroGallery() {
 
         image.src = getProductImageUrl(product.imageUrl);
 
-        image.alt = product.name;
+        image.alt = product.name || "Product image";
 
         image.addEventListener("error", () => {
 
@@ -2079,7 +2095,6 @@ async function loadAdminOrders() {
 
             select.value = order.status;
 
-            // Finalized orders should not be changed
             const finalized = [
                 "Delivered",
                 "Cancelled"
