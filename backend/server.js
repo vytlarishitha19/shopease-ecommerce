@@ -4,13 +4,11 @@
 // Express + PostgreSQL + Prisma
 // ============================================
 
-
 // ============================================
 // LOAD ENVIRONMENT VARIABLES
 // ============================================
 
 require("dotenv").config();
-
 
 // ============================================
 // IMPORT PACKAGES
@@ -25,9 +23,7 @@ const { rateLimit } = require("express-rate-limit");
 const path = require("path");
 const multer = require("multer");
 
-const PgSession =
-    require("connect-pg-simple")(session);
-
+const PgSession = require("connect-pg-simple")(session);
 
 // ============================================
 // DATABASE CONNECTION
@@ -37,20 +33,16 @@ const {
     connectDatabase
 } = require("./config/database");
 
-
 // ============================================
 // IMPORT ROUTES
 // ============================================
 
-const productRoutes =
-    require("./routes/productRoutes");
-
-const authRoutes =
-    require("./routes/authRoutes");
-
-const orderRoutes =
-    require("./routes/orderRoutes");
-
+const productRoutes = require("./routes/productRoutes");
+const authRoutes = require("./routes/authRoutes");
+const orderRoutes = require("./routes/orderRoutes");
+const wishlistRoutes = require("./routes/wishlistRoutes");
+const reviewRoutes = require("./routes/reviewRoutes");
+const contactRoutes = require("./routes/contactRoutes");
 
 // ============================================
 // INITIALIZE EXPRESS
@@ -58,29 +50,31 @@ const orderRoutes =
 
 const app = express();
 
-
 // ============================================
 // ENVIRONMENT CONFIGURATION
 // ============================================
 
 const PORT = Number(process.env.PORT) || 5001;
 
-const NODE_ENV =
-    process.env.NODE_ENV || "development";
+const NODE_ENV = process.env.NODE_ENV || "development";
 
-const IS_PRODUCTION =
-    NODE_ENV === "production";
+const IS_PRODUCTION = NODE_ENV === "production";
 
-const FRONTEND_ORIGIN =
-    process.env.FRONTEND_ORIGIN ||
-    "http://127.0.0.1:5500";
+const SESSION_SECRET = process.env.SESSION_SECRET;
 
-const SESSION_SECRET =
-    process.env.SESSION_SECRET;
+const FRONTEND_DIRECTORY = path.join(__dirname, "../frontend");
 
-const FRONTEND_DIRECTORY =
-    path.join(__dirname, "../frontend");
+// Allow the same-origin website and explicitly configured frontend origins.
+const FRONTEND_ORIGINS = new Set([
+    "http://localhost:5001",
+    "http://127.0.0.1:5001"
+]);
 
+if (process.env.FRONTEND_ORIGIN) {
+    FRONTEND_ORIGINS.add(
+        process.env.FRONTEND_ORIGIN.replace(/\/$/, "")
+    );
+}
 
 // ============================================
 // VALIDATE CONFIGURATION
@@ -90,15 +84,11 @@ if (!process.env.DATABASE_URL) {
     throw new Error("DATABASE_URL is missing.");
 }
 
-if (
-    !SESSION_SECRET ||
-    SESSION_SECRET.length < 32
-) {
+if (!SESSION_SECRET || SESSION_SECRET.length < 32) {
     throw new Error(
         "SESSION_SECRET must contain at least 32 characters."
     );
 }
-
 
 // ============================================
 // TRUST RENDER REVERSE PROXY
@@ -107,7 +97,6 @@ if (
 if (IS_PRODUCTION) {
     app.set("trust proxy", 1);
 }
-
 
 // ============================================
 // SECURITY MIDDLEWARE
@@ -127,14 +116,30 @@ app.use(helmet({
     }
 }));
 
-
 // ============================================
 // CORS CONFIGURATION
 // ============================================
 
 app.use(cors({
 
-    origin: FRONTEND_ORIGIN,
+    origin: function (origin, callback) {
+
+        // Same-origin requests and requests without Origin
+        // do not require cross-origin permission.
+        if (!origin) {
+            return callback(null, true);
+        }
+
+        const normalizedOrigin = origin.replace(/\/$/, "");
+
+        if (FRONTEND_ORIGINS.has(normalizedOrigin)) {
+            return callback(null, true);
+        }
+
+        return callback(
+            new Error("Request origin not allowed.")
+        );
+    },
 
     credentials: true,
 
@@ -148,11 +153,11 @@ app.use(cors({
     ],
 
     allowedHeaders: [
-        "Content-Type"
+        "Content-Type",
+        "Authorization"
     ]
 
 }));
-
 
 // ============================================
 // BODY PARSING
@@ -166,7 +171,6 @@ app.use(express.urlencoded({
     extended: false,
     limit: "20kb"
 }));
-
 
 // ============================================
 // REQUEST ORIGIN VALIDATION
@@ -186,10 +190,15 @@ app.use((req, res, next) => {
 
     const origin = req.get("Origin");
 
-    if (
-        origin &&
-        origin !== FRONTEND_ORIGIN
-    ) {
+    // Requests without an Origin header are allowed here.
+    // Browser cookie/session security remains enforced separately.
+    if (!origin) {
+        return next();
+    }
+
+    const normalizedOrigin = origin.replace(/\/$/, "");
+
+    if (!FRONTEND_ORIGINS.has(normalizedOrigin)) {
         return res.status(403).json({
             message: "Request origin not allowed."
         });
@@ -198,7 +207,6 @@ app.use((req, res, next) => {
     next();
 
 });
-
 
 // ============================================
 // POSTGRESQL SESSION POOL
@@ -216,7 +224,6 @@ const sessionPool = new Pool({
 
 });
 
-
 // ============================================
 // SESSION STORAGE
 // ============================================
@@ -230,7 +237,6 @@ const sessionStore = new PgSession({
     createTableIfMissing: true
 
 });
-
 
 // ============================================
 // SESSION CONFIGURATION
@@ -266,7 +272,6 @@ app.use(session({
 
 }));
 
-
 // ============================================
 // AUTHENTICATION RATE LIMITING
 // ============================================
@@ -288,11 +293,8 @@ const authLimiter = rateLimit({
 
 });
 
-
 // ============================================
 // LOCAL PRODUCT IMAGE STORAGE
-// TEMPORARY - WILL BE REPLACED
-// WITH CLOUDINARY STORAGE
 // ============================================
 
 const productImageDirectory = path.join(
@@ -300,7 +302,6 @@ const productImageDirectory = path.join(
     "uploads",
     "products"
 );
-
 
 // ============================================
 // SERVE LOCAL PRODUCT IMAGES
@@ -329,7 +330,6 @@ app.use(
 
 );
 
-
 // ============================================
 // API INFORMATION
 // ============================================
@@ -354,7 +354,6 @@ app.get("/api", (req, res) => {
 
 });
 
-
 // ============================================
 // PRODUCT ROUTES
 // ============================================
@@ -363,7 +362,6 @@ app.use(
     "/api/products",
     productRoutes
 );
-
 
 // ============================================
 // AUTHENTICATION RATE LIMITING
@@ -377,7 +375,6 @@ app.use(
     authLimiter
 );
 
-
 // ============================================
 // AUTHENTICATION ROUTES
 // ============================================
@@ -386,7 +383,6 @@ app.use(
     "/api/auth",
     authRoutes
 );
-
 
 // ============================================
 // ORDER ROUTES
@@ -397,6 +393,24 @@ app.use(
     orderRoutes
 );
 
+// ============================================
+// CUSTOMER EXPERIENCE ROUTES
+// ============================================
+
+app.use(
+    "/api/wishlist",
+    wishlistRoutes
+);
+
+app.use(
+    "/api/reviews",
+    reviewRoutes
+);
+
+app.use(
+    "/api/contact",
+    contactRoutes
+);
 
 // ============================================
 // API NOT FOUND HANDLER
@@ -410,13 +424,11 @@ app.use("/api", (req, res) => {
 
 });
 
-
 // ============================================
 // SERVE FRONTEND
 // ============================================
 
 app.use(express.static(FRONTEND_DIRECTORY));
-
 
 // ============================================
 // HOMEPAGE
@@ -429,7 +441,6 @@ app.get("/", (req, res) => {
     );
 
 });
-
 
 // ============================================
 // GLOBAL ERROR HANDLER
@@ -445,8 +456,6 @@ app.use((error, req, res, next) => {
     if (res.headersSent) {
         return next(error);
     }
-
-    // File upload errors
 
     if (error instanceof multer.MulterError) {
 
@@ -466,8 +475,6 @@ app.use((error, req, res, next) => {
 
     }
 
-    // Invalid JSON
-
     if (
         error instanceof SyntaxError &&
         error.status === 400 &&
@@ -479,8 +486,6 @@ app.use((error, req, res, next) => {
         });
 
     }
-
-    // Client errors
 
     const statusCode =
         Number.isInteger(error.status) &&
@@ -500,7 +505,6 @@ app.use((error, req, res, next) => {
 
 });
 
-
 // ============================================
 // START SERVER
 // ============================================
@@ -518,25 +522,11 @@ async function startServer() {
             console.log("       SHOPEASE APPLICATION");
             console.log("====================================");
 
-            console.log(
-                `Port: ${PORT}`
-            );
-
-            console.log(
-                `Environment: ${NODE_ENV}`
-            );
-
-            console.log(
-                "Database: PostgreSQL"
-            );
-
-            console.log(
-                "ORM: Prisma"
-            );
-
-            console.log(
-                "Frontend: Express Static Hosting"
-            );
+            console.log(`Port: ${PORT}`);
+            console.log(`Environment: ${NODE_ENV}`);
+            console.log("Database: PostgreSQL");
+            console.log("ORM: Prisma");
+            console.log("Frontend: Express Static Hosting");
 
             console.log("====================================");
 
@@ -554,7 +544,6 @@ async function startServer() {
     }
 
 }
-
 
 // ============================================
 // INITIALIZE SERVER
