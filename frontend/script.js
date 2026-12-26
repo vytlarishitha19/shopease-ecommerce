@@ -1,4 +1,3 @@
-
 "use strict";
 
 // =====================================
@@ -29,7 +28,6 @@ const categoryIcons = {
     Books: "📚"
 };
 
-// Dedicated Cloudinary category images
 const categoryImages = {
     Electronics: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798255422/download_2.jpg",
     Beauty: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798255422/download_3.jpg",
@@ -40,7 +38,6 @@ const categoryImages = {
     Accessories: "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798257694/download_9.jpg"
 };
 
-// Dedicated Cloudinary homepage hero image
 const homepageHeroImage =
     "https://res.cloudinary.com/uyfnpfyt/image/upload/v1798258168/TiendaA1.shop.jpg";
 
@@ -112,7 +109,7 @@ function button(text, className, callback) {
 
 
 // =====================================
-// AUTO-HIDE NOTIFICATIONS
+// NOTIFICATIONS
 // =====================================
 
 let notificationTimer = null;
@@ -120,6 +117,11 @@ let notificationTimer = null;
 function notify(message, error = false) {
     const notification =
         document.getElementById("notification");
+
+    if (!notification) {
+        alert(message);
+        return;
+    }
 
     if (notificationTimer !== null) {
         clearTimeout(notificationTimer);
@@ -212,11 +214,6 @@ function getProductImageUrl(imageUrl) {
     }
 }
 
-
-// =====================================
-// CATEGORY IMAGE HELPERS
-// =====================================
-
 function getCategoryImageUrl(category) {
     const imageUrl = categoryImages[category];
 
@@ -276,7 +273,10 @@ function showSection(section) {
         "cart",
         "account",
         "orders",
-        "manageProducts"
+        "manageProducts",
+        "wishlist",
+        "contact",
+        "faq"
     ];
 
     if (!sections.includes(section)) {
@@ -292,7 +292,11 @@ function showSection(section) {
     }
 
     sections.forEach(id => {
-        $(id).hidden = id !== section;
+        const element = $(id);
+
+        if (element) {
+            element.hidden = id !== section;
+        }
     });
 
     if (section === "cart") {
@@ -306,6 +310,10 @@ function showSection(section) {
     if (section === "manageProducts") {
         renderManageProducts();
         loadAdminOrders();
+    }
+
+    if (section === "wishlist") {
+        loadWishlist();
     }
 
     window.scrollTo({
@@ -466,9 +474,7 @@ function renderCategories() {
 
         card.append(
             imageArea,
-
             createElement("h3", category),
-
             createElement(
                 "p",
                 `${categoryProducts.length} products`
@@ -489,7 +495,7 @@ function renderCategories() {
 
 
 // =====================================
-// HOMEPAGE HERO IMAGE - CLOUDINARY
+// HOMEPAGE HERO IMAGE
 // =====================================
 
 function renderHeroGallery() {
@@ -500,11 +506,8 @@ function renderHeroGallery() {
     const image = document.createElement("img");
 
     image.src = homepageHeroImage;
-
     image.alt = "ShopEase shopping collection";
-
     image.className = "hero-banner-image";
-
     image.loading = "eager";
 
     image.addEventListener("error", () => {
@@ -594,6 +597,20 @@ function createProductCard(product) {
     addButton.disabled = stock <= 0;
 
     info.appendChild(addButton);
+
+    const detailButton = button(
+        "View Details",
+        "btn btn-outline btn-block feature-action",
+        () => openProductDetails(product.id)
+    );
+
+    const wishlistButton = button(
+        "♡ Save to Wishlist",
+        "btn btn-outline btn-block feature-action",
+        () => toggleWishlist(product.id)
+    );
+
+    info.append(detailButton, wishlistButton);
 
     card.append(imageArea, info);
 
@@ -1038,6 +1055,10 @@ $("authForm").addEventListener(
             } else {
                 await checkSession();
 
+                if (currentUser) {
+                    await loadWishlist();
+                }
+
                 if (!currentUser) {
                     throw new Error(
                         "Login session was not created."
@@ -1081,9 +1102,10 @@ $("logoutBtn").addEventListener(
             });
 
             currentUser = null;
+            wishlistProducts = [];
 
+            renderWishlist();
             updateAccountUI();
-
             cancelProductEdit();
 
             notify("Logged out successfully.");
@@ -1851,6 +1873,410 @@ $("refreshAdminOrdersBtn").addEventListener(
 
 
 // =====================================
+// PRODUCT DETAILS, WISHLIST, REVIEWS
+// AND CUSTOMER SUPPORT
+// =====================================
+
+let wishlistProducts = [];
+let activeDetailProductId = null;
+
+function safeText(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    }[char]));
+}
+
+
+// =====================================
+// WISHLIST
+// =====================================
+
+async function toggleWishlist(productId) {
+    if (!currentUser) {
+        notify(
+            "Please login to use your wishlist.",
+            true
+        );
+
+        showSection("account");
+        return;
+    }
+
+    const exists = wishlistProducts.some(
+        item => item.id === productId
+    );
+
+    try {
+        if (exists) {
+            await request(
+                `/wishlist/${productId}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            wishlistProducts = wishlistProducts.filter(
+                item => item.id !== productId
+            );
+
+            notify("Removed from wishlist.");
+
+        } else {
+            await request(
+                `/wishlist/${productId}`,
+                {
+                    method: "POST"
+                }
+            );
+
+            await loadWishlist();
+
+            notify("Added to wishlist.");
+        }
+
+        renderWishlist();
+
+    } catch (error) {
+        notify(error.message, true);
+    }
+}
+
+async function loadWishlist() {
+    if (!currentUser) {
+        wishlistProducts = [];
+        renderWishlist();
+        return;
+    }
+
+    try {
+        wishlistProducts = await request("/wishlist");
+        renderWishlist();
+
+    } catch (error) {
+        if (
+            !/login|authentication/i.test(error.message)
+        ) {
+            notify(error.message, true);
+        }
+    }
+}
+
+function renderWishlist() {
+    const grid = $("wishlistGrid");
+
+    if (!grid) {
+        return;
+    }
+
+    grid.replaceChildren();
+
+    wishlistProducts.forEach(product => {
+        const card = createProductCard(product);
+
+        const action = button(
+            "Remove from Wishlist",
+            "btn btn-outline btn-block",
+            () => toggleWishlist(product.id)
+        );
+
+        card.querySelector(
+            ".product-info"
+        ).appendChild(action);
+
+        grid.appendChild(card);
+    });
+
+    $("wishlistEmpty").hidden =
+        wishlistProducts.length > 0;
+}
+
+
+// =====================================
+// PRODUCT DETAILS
+// =====================================
+
+async function openProductDetails(productId) {
+    const product = products.find(
+        item => item.id === productId
+    );
+
+    if (!product) {
+        return;
+    }
+
+    activeDetailProductId = productId;
+
+    const content = $("detailProductContent");
+
+    const imageUrl = getProductImageUrl(
+        product.imageUrl
+    );
+
+    content.innerHTML = `
+      <div class="detail-product">
+        <div class="detail-image">
+          ${
+              imageUrl
+                  ? `<img src="${safeText(imageUrl)}" alt="${safeText(product.name)}">`
+                  : `<span>${safeText(categoryIcons[product.category] || "🛍️")}</span>`
+          }
+        </div>
+
+        <div class="detail-info">
+          <p class="product-category">
+            ${safeText(product.category)}
+          </p>
+
+          <h2 id="detailProductName">
+            ${safeText(product.name)}
+          </h2>
+
+          <p>
+            ${safeText(product.description || "Explore this product.")}
+          </p>
+
+          <h3 class="product-price">
+            ${money(product.price)}
+          </h3>
+
+          <p>
+            ${
+                Number(product.stock) > 0
+                    ? `${Number(product.stock)} available`
+                    : "Currently unavailable"
+            }
+          </p>
+
+          <button
+            id="detailAddCart"
+            class="btn btn-primary"
+            type="button"
+            ${Number(product.stock) <= 0 ? "disabled" : ""}
+          >
+            Add to Cart
+          </button>
+
+          <button
+            id="detailWishlist"
+            class="btn btn-outline"
+            type="button"
+          >
+            ♡ Save to Wishlist
+          </button>
+        </div>
+      </div>
+
+      <div class="detail-reviews">
+        <h3>Customer Reviews</h3>
+
+        <div id="productReviews">
+          <p class="muted">Loading reviews...</p>
+        </div>
+
+        <form id="reviewForm" class="review-form">
+          <h4>Write a review (verified purchasers only)</h4>
+
+          <label for="reviewRating">Rating</label>
+
+          <select id="reviewRating">
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Very good</option>
+            <option value="3">3 - Good</option>
+            <option value="2">2 - Fair</option>
+            <option value="1">1 - Poor</option>
+          </select>
+
+          <label for="reviewComment">Your review</label>
+
+          <textarea
+            id="reviewComment"
+            maxlength="1000"
+            rows="3"
+            required
+            placeholder="Share your experience..."
+          ></textarea>
+
+          <button
+            class="btn btn-primary"
+            type="submit"
+          >
+            Submit Review
+          </button>
+        </form>
+      </div>
+    `;
+
+    $("productDetailModal").hidden = false;
+
+    $("detailAddCart").addEventListener(
+        "click",
+        () => addToCart(productId)
+    );
+
+    $("detailWishlist").addEventListener(
+        "click",
+        () => toggleWishlist(productId)
+    );
+
+    $("reviewForm").addEventListener(
+        "submit",
+        submitReview
+    );
+
+    await loadProductReviews(productId);
+}
+
+
+// =====================================
+// PRODUCT REVIEWS
+// =====================================
+
+async function loadProductReviews(productId) {
+    const target = $("productReviews");
+
+    try {
+        const reviews = await request(
+            `/reviews/${productId}`
+        );
+
+        target.replaceChildren();
+
+        if (!reviews.length) {
+            target.appendChild(
+                createElement(
+                    "p",
+                    "No reviews yet for this product.",
+                    "muted"
+                )
+            );
+
+            return;
+        }
+
+        reviews.forEach(review => {
+            const article = document.createElement("article");
+
+            article.className = "review-item";
+
+            article.append(
+                createElement(
+                    "strong",
+                    `${review.customerName} · ${"★".repeat(review.rating)}${"☆".repeat(5 - review.rating)}`
+                ),
+
+                createElement(
+                    "p",
+                    review.comment
+                ),
+
+                createElement(
+                    "small",
+                    new Date(
+                        review.createdAt
+                    ).toLocaleDateString("en-IN")
+                )
+            );
+
+            target.appendChild(article);
+        });
+
+    } catch (error) {
+        target.textContent = error.message;
+    }
+}
+
+async function submitReview(event) {
+    event.preventDefault();
+
+    if (!currentUser) {
+        notify(
+            "Please login before submitting a review.",
+            true
+        );
+
+        showSection("account");
+        return;
+    }
+
+    try {
+        await request(
+            "/reviews",
+            {
+                method: "POST",
+
+                body: JSON.stringify({
+                    productId: activeDetailProductId,
+                    rating: Number(
+                        $("reviewRating").value
+                    ),
+                    comment: $("reviewComment").value.trim()
+                })
+            }
+        );
+
+        $("reviewComment").value = "";
+
+        notify("Your review has been submitted.");
+
+        await loadProductReviews(
+            activeDetailProductId
+        );
+
+    } catch (error) {
+        notify(error.message, true);
+    }
+}
+
+
+// =====================================
+// CONTACT US
+// =====================================
+
+async function submitContact(event) {
+    event.preventDefault();
+
+    const submit = $("contactForm").querySelector(
+        "button[type=submit]"
+    );
+
+    submit.disabled = true;
+
+    try {
+        const result = await request(
+            "/contact",
+            {
+                method: "POST",
+
+                body: JSON.stringify({
+                    name: $("contactName").value.trim(),
+                    email: $("contactEmail").value.trim(),
+                    subject: $("contactSubject").value.trim(),
+                    message: $("contactMessage").value.trim()
+                })
+            }
+        );
+
+        notify(
+            result.message ||
+            "Message sent successfully."
+        );
+
+        $("contactForm").reset();
+
+    } catch (error) {
+        notify(error.message, true);
+
+    } finally {
+        submit.disabled = false;
+    }
+}
+
+
+// =====================================
 // NAVIGATION EVENTS
 // =====================================
 
@@ -1927,6 +2353,45 @@ $("inStockOnly").addEventListener(
 
 
 // =====================================
+// ENHANCEMENT EVENT LISTENERS
+// =====================================
+
+$("contactForm").addEventListener(
+    "submit",
+    submitContact
+);
+
+$("closeDetailBtn").addEventListener(
+    "click",
+    () => {
+        $("productDetailModal").hidden = true;
+    }
+);
+
+$("productDetailModal").addEventListener(
+    "click",
+    event => {
+        if (event.target === $("productDetailModal")) {
+            $("productDetailModal").hidden = true;
+        }
+    }
+);
+
+document.addEventListener(
+    "keydown",
+    event => {
+        if (
+            event.key === "Escape" &&
+            $("productDetailModal") &&
+            !$("productDetailModal").hidden
+        ) {
+            $("productDetailModal").hidden = true;
+        }
+    }
+);
+
+
+// =====================================
 // INITIALIZE APPLICATION
 // =====================================
 
@@ -1943,6 +2408,10 @@ async function initialize() {
         loadProducts(),
         checkSession()
     ]);
+
+    if (currentUser) {
+        await loadWishlist();
+    }
 }
 
 initialize();

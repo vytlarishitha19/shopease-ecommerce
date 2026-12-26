@@ -3,14 +3,9 @@
 
 <head>
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ShopEase | Online Shopping</title>
-
     <link rel="stylesheet" href="style.css">
-
     <script src="script.js" defer></script>
 </head>
 
@@ -25,43 +20,32 @@
 
         <nav>
             <button data-section="home" type="button">Home</button>
-
-            <button data-section="products" type="button">
-                Products
-            </button>
-
-            <button data-section="orders" type="button">
-                My Orders
-            </button>
+            <button data-section="products" type="button">Products</button>
+            <button data-section="orders" type="button">My Orders</button>
+            <button data-section="wishlist" type="button">Wishlist</button>
+            <button data-section="contact" type="button">Contact</button>
+            <button data-section="faq" type="button">FAQs</button>
 
             <button
                 id="manageProductsBtn"
                 data-section="manageProducts"
                 type="button"
-                hidden
-            >
+                hidden>
                 Manage Products
             </button>
         </nav>
 
         <div class="nav-actions">
 
-            <button id="accountBtn"
-                    class="btn btn-outline"
-                    type="button">
+            <button id="accountBtn" class="btn btn-outline" type="button">
                 Login / Register
             </button>
 
-            <button id="logoutBtn"
-                    class="btn btn-outline"
-                    type="button"
-                    hidden>
+            <button id="logoutBtn" class="btn btn-outline" type="button" hidden>
                 Logout
             </button>
 
-            <button id="cartBtn"
-                    class="btn btn-primary"
-                    type="button">
+            <button id="cartBtn" class="btn btn-primary" type="button">
                 Cart (<span id="cartCount">0</span>)
             </button>
 
@@ -69,11 +53,7 @@
     </div>
 </header>
 
-<div id="notification"
-     role="status"
-     aria-live="polite"
-     hidden>
-</div>
+<div id="notification" role="status" aria-live="polite" hidden></div>
 
 <main>
 
@@ -85,9 +65,7 @@
 
             <div class="hero-content">
 
-                <span class="eyebrow">
-                    THE SHOPEASE COLLECTION
-                </span>
+                <span class="eyebrow">THE SHOPEASE COLLECTION</span>
 
                 <h1>
                     Discover Your
@@ -103,17 +81,11 @@
 
                 <div class="hero-buttons">
 
-                    <button
-                        id="shopNowBtn"
-                        class="btn btn-primary"
-                        type="button">
+                    <button id="shopNowBtn" class="btn btn-primary" type="button">
                         Shop Now →
                     </button>
 
-                    <button
-                        id="exploreCategoriesBtn"
-                        class="btn btn-light"
-                        type="button">
+                    <button id="exploreCategoriesBtn" class="btn btn-light" type="button">
                         Explore Categories
                     </button>
 
@@ -136,25 +108,19 @@
 
         </div>
 
-        <!-- CATEGORIES -->
-
         <section id="categoriesSection" class="section container">
 
             <div class="section-heading">
-
                 <div>
                     <span class="eyebrow">EXPLORE COLLECTIONS</span>
                     <h2>Shop by Category</h2>
                     <p>Browse your favorite collections.</p>
                 </div>
-
             </div>
 
             <div id="categoryGrid" class="category-grid"></div>
 
         </section>
-
-        <!-- FEATURED PRODUCTS -->
 
         <section class="section container">
 
@@ -182,9 +148,7 @@
                 <h2>Explore Products</h2>
             </div>
 
-            <button id="refreshProductsBtn"
-                    type="button"
-                    class="btn btn-outline">
+            <button id="refreshProductsBtn" type="button" class="btn btn-outline">
                 Refresh Products
             </button>
 
@@ -198,19 +162,15 @@
                 placeholder="Search products..."
                 aria-label="Search products">
 
-            <select id="categoryFilter"
-                    aria-label="Filter categories">
+            <select id="categoryFilter" aria-label="Filter categories">
                 <option value="all">All Categories</option>
             </select>
 
-            <select id="sortFilter"
-                    aria-label="Sort products">
-
+            <select id="sortFilter" aria-label="Sort products">
                 <option value="default">Sort By</option>
                 <option value="price-low">Price: Low to High</option>
                 <option value="price-high">Price: High to Low</option>
                 <option value="name">Name: A to Z</option>
-
             </select>
 
             <label class="stock-filter">
@@ -238,9 +198,7 @@
 
             <h2>Your Shopping Cart</h2>
 
-            <button id="closeCartBtn"
-                    type="button"
-                    class="btn btn-outline">
+            <button id="closeCartBtn" type="button" class="btn btn-outline">
                 Continue Shopping
             </button>
 
@@ -284,10 +242,7 @@
                     by the server during checkout.
                 </p>
 
-                <button
-                    id="checkoutBtn"
-                    class="btn btn-primary btn-block"
-                    type="button">
+                <button id="checkoutBtn" class="btn btn-primary btn-block" type="button">
                     Place Order
                 </button>
 
@@ -312,55 +267,40 @@
             <form id="authForm">
 
                 <div id="nameGroup" class="form-group" hidden>
-
                     <label for="authName">Full Name</label>
-
                     <input
                         id="authName"
                         type="text"
                         maxlength="100"
                         autocomplete="name">
-
                 </div>
 
                 <div class="form-group">
-
                     <label for="authEmail">Email</label>
-
                     <input
                         id="authEmail"
                         type="email"
                         required
                         autocomplete="email">
-
                 </div>
 
                 <div class="form-group">
-
                     <label for="authPassword">Password</label>
-
                     <input
                         id="authPassword"
                         type="password"
                         minlength="8"
                         required
                         autocomplete="current-password">
-
                 </div>
 
-                <button
-                    id="authSubmitBtn"
-                    class="btn btn-primary btn-block"
-                    type="submit">
+                <button id="authSubmitBtn" class="btn btn-primary btn-block" type="submit">
                     Login
                 </button>
 
             </form>
 
-            <button
-                id="switchAuthBtn"
-                class="text-button"
-                type="button">
+            <button id="switchAuthBtn" class="text-button" type="button">
                 Don't have an account? Register
             </button>
 
@@ -380,10 +320,7 @@
                 <p>View and track your purchases.</p>
             </div>
 
-            <button
-                id="refreshOrdersBtn"
-                class="btn btn-outline"
-                type="button">
+            <button id="refreshOrdersBtn" class="btn btn-outline" type="button">
                 Refresh Orders
             </button>
 
@@ -418,32 +355,23 @@
 
                     <div class="form-group">
                         <label for="newProductName">Name</label>
-                        <input id="newProductName"
-                               type="text"
-                               maxlength="150"
-                               required>
+                        <input id="newProductName" type="text" maxlength="150" required>
                     </div>
 
                     <div class="form-group">
-                        <label for="newProductDescription">
-                            Description
-                        </label>
-
-                        <textarea
-                            id="newProductDescription"
-                            maxlength="3000"
-                            rows="3"></textarea>
+                        <label for="newProductDescription">Description</label>
+                        <textarea id="newProductDescription" maxlength="3000" rows="3"></textarea>
                     </div>
 
                     <div class="form-group">
-
                         <label for="newProductCategory">Category</label>
 
-                        <input id="newProductCategory"
-                               type="text"
-                               list="categorySuggestions"
-                               maxlength="100"
-                               required>
+                        <input
+                            id="newProductCategory"
+                            type="text"
+                            list="categorySuggestions"
+                            maxlength="100"
+                            required>
 
                         <datalist id="categorySuggestions">
                             <option value="Electronics"></option>
@@ -454,12 +382,10 @@
                             <option value="Beauty"></option>
                             <option value="Books"></option>
                         </datalist>
-
                     </div>
 
                     <div class="form-group">
                         <label for="newProductPrice">Price (₹)</label>
-
                         <input
                             id="newProductPrice"
                             type="number"
@@ -471,7 +397,6 @@
 
                     <div class="form-group">
                         <label for="newProductStock">Stock</label>
-
                         <input
                             id="newProductStock"
                             type="number"
@@ -483,29 +408,20 @@
 
                     <div class="form-group">
                         <label for="newProductImage">Product Image</label>
-
                         <input
                             id="newProductImage"
                             type="file"
                             accept="image/jpeg,image/png,image/webp">
-
                         <p class="muted">Maximum image size: 5 MB.</p>
                     </div>
 
                     <div class="form-actions">
 
-                        <button
-                            id="saveProductBtn"
-                            class="btn btn-primary"
-                            type="submit">
+                        <button id="saveProductBtn" class="btn btn-primary" type="submit">
                             Add Product
                         </button>
 
-                        <button
-                            id="cancelEditBtn"
-                            class="btn btn-outline"
-                            type="button"
-                            hidden>
+                        <button id="cancelEditBtn" class="btn btn-outline" type="button" hidden>
                             Cancel Edit
                         </button>
 
@@ -518,16 +434,11 @@
             <div class="card">
 
                 <div class="section-heading">
-
                     <h3>Existing Products</h3>
 
-                    <button
-                        id="refreshManageProductsBtn"
-                        class="btn btn-outline"
-                        type="button">
+                    <button id="refreshManageProductsBtn" class="btn btn-outline" type="button">
                         Refresh
                     </button>
-
                 </div>
 
                 <div id="manageProductsList"></div>
@@ -539,16 +450,11 @@
         <div class="card admin-orders-card">
 
             <div class="section-heading">
-
                 <h3>Manage Customer Orders</h3>
 
-                <button
-                    id="refreshAdminOrdersBtn"
-                    class="btn btn-outline"
-                    type="button">
+                <button id="refreshAdminOrdersBtn" class="btn btn-outline" type="button">
                     Refresh Orders
                 </button>
-
             </div>
 
             <div id="adminOrdersList"></div>
@@ -557,20 +463,157 @@
 
     </section>
 
+    <!-- WISHLIST -->
+
+    <section id="wishlist" class="section container" hidden>
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">SAVED FOR LATER</span>
+                <h2>My Wishlist</h2>
+                <p>Your favourite products in one place.</p>
+            </div>
+        </div>
+
+        <div id="wishlistGrid" class="product-grid"></div>
+
+        <p id="wishlistEmpty" class="empty-state" hidden>
+            Your wishlist is empty. Save products you love!
+        </p>
+
+    </section>
+
+    <!-- CONTACT SUPPORT -->
+
+    <section id="contact" class="section container" hidden>
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">WE ARE HERE TO HELP</span>
+                <h2>Contact Us</h2>
+                <p>Send your questions, feedback or order-related concerns.</p>
+            </div>
+        </div>
+
+        <form id="contactForm" class="card support-form">
+
+            <div class="form-group">
+                <label for="contactName">Your name</label>
+                <input id="contactName" maxlength="100" required>
+            </div>
+
+            <div class="form-group">
+                <label for="contactEmail">Email address</label>
+                <input id="contactEmail" type="email" maxlength="255" required>
+            </div>
+
+            <div class="form-group">
+                <label for="contactSubject">Subject</label>
+                <input id="contactSubject" maxlength="150" required>
+            </div>
+
+            <div class="form-group">
+                <label for="contactMessage">Message</label>
+                <textarea id="contactMessage" rows="6" maxlength="2000" required></textarea>
+            </div>
+
+            <button class="btn btn-primary" type="submit">
+                Send Message
+            </button>
+
+        </form>
+
+    </section>
+
+    <!-- FAQ -->
+
+    <section id="faq" class="section container" hidden>
+
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">QUICK HELP</span>
+                <h2>Frequently Asked Questions</h2>
+                <p>Answers to common shopping questions.</p>
+            </div>
+        </div>
+
+        <div class="faq-list">
+
+            <details class="card">
+                <summary>How do I place an order?</summary>
+                <p>Add products to your cart, review the order summary and select Place Order. You must be logged in.</p>
+            </details>
+
+            <details class="card">
+                <summary>Where can I track my order?</summary>
+                <p>Open My Orders after signing in to view the current status of your purchases.</p>
+            </details>
+
+            <details class="card">
+                <summary>Can I save products for later?</summary>
+                <p>Use the Save to Wishlist option on a product. Sign in to keep your wishlist linked to your account.</p>
+            </details>
+
+            <details class="card">
+                <summary>How can I contact ShopEase?</summary>
+                <p>Use the Contact Us form and our support team will review your message.</p>
+            </details>
+
+            <details class="card">
+                <summary>Who can write product reviews?</summary>
+                <p>Customers who have purchased a product can submit or update a rating and review.</p>
+            </details>
+
+        </div>
+
+    </section>
+
+    <!-- PRODUCT DETAILS MODAL -->
+
+    <div
+        id="productDetailModal"
+        class="detail-modal"
+        hidden
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="detailProductName">
+
+        <div class="detail-panel">
+
+            <button
+                id="closeDetailBtn"
+                class="detail-close"
+                type="button"
+                aria-label="Close">
+                ×
+            </button>
+
+            <div id="detailProductContent"></div>
+
+        </div>
+
+    </div>
+
 </main>
 
 <footer class="footer">
+
     <div class="container">
 
         <h3>ShopEase.</h3>
 
         <p>Your destination for everyday shopping.</p>
+        <p>Discover quality products across Books, Beauty, Home and Electronics.</p>
 
-        <p>Task 4 | Full-Stack E-Commerce Website</p>
-
-        <p>This is an educational demonstration application.</p>
+        <div class="footer-links">
+            <button data-section="contact" type="button">Contact Us</button>
+            <button data-section="faq" type="button">FAQs</button>
+            <button data-section="wishlist" type="button">Wishlist</button>
+        </div>
+        <p class="footer-copyright">© 2026 ShopEase. All rights reserved.</p>
 
     </div>
+
 </footer>
 
 </body>
